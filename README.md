@@ -28,7 +28,7 @@ The JSON groups rows by bulletin, with each array running from oldest to newest 
 
 ## Maintenance
 
-The scheduled Pages workflow checks the release date of Statistics Canada table 36-10-0434-01 twice a week. It finds the corresponding Daily article and follows its previous-release links until it reaches an existing bulletin. A changed table layout or missing month fails the refresh, preserving the last working deployment. The workflow regenerates the long-format CSV, checks the build and browser interactions, then saves the verified update and deploys it. A manual run of **Browser tool · Check and publish** also refreshes the archive.
+The scheduled Pages workflow reads Statistics Canada’s key-indicator release calendar twice a week. It selects the latest published monthly GDP-by-industry bulletin and follows its previous-release links until it reaches an existing bulletin. A changed table layout or missing month fails the refresh, preserving the last working deployment. The workflow regenerates the long-format CSV, checks the build and browser interactions, then saves the verified update and deploys it. A manual run of **Browser tool · Check and publish** also refreshes the archive.
 
 Run locally with Python 3.11+ and Node.js 20+:
 

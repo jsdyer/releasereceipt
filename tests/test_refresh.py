@@ -4,7 +4,7 @@ import sys
 import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"scripts"))
 from dataset import description
-from refresh import FILE, validate, series_from_table
+from refresh import FILE, validate, series_from_table, latest_published_month
 
 class ArchiveTests(unittest.TestCase):
     def test_saved_data_and_distribution(self):
@@ -14,6 +14,15 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(releases[0]["published"], "2025-10-31")
         with self.assertRaises(ValueError):
             validate(releases[:1]+releases[2:])
+
+    def test_calendar_selects_latest_published_month(self):
+        published = dict(title="Gross domestic product by industry", date="2026-11-30", reference="September 2026",
+                         url="https://www150.statcan.gc.ca/n1/daily-quotidien/261130/dq261130b-eng.htm")
+        future = dict(published, date="2026-12-23", url="")
+        provincial = dict(published, date="2026-12-01", title="Gross domestic product by industry: Provinces and territories")
+        self.assertEqual(latest_published_month([future, published, provincial]), published["url"])
+        with self.assertRaises(ValueError):
+            latest_published_month([dict(published, date="2026-11-29")])
 
     def test_source_table_alignment(self):
         def row(values):

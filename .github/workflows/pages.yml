@@ -22,7 +22,18 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          persist-credentials: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
+          fetch-depth: 0
+          persist-credentials: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+      - name: Detect collection changes
+        if: github.event_name == 'push'
+        id: source_changes
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null ||
+             ! git diff --quiet "$BEFORE" "$GITHUB_SHA" -- scripts/refresh.py scripts/watchlist.py scripts/dataset.py config/watchlist.json; then
+            echo "refresh=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -30,7 +41,7 @@ jobs:
         with:
           node-version: '24'
       - name: Retrieve the latest published tables
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || steps.source_changes.outputs.refresh == 'true')
         run: |
           python3 scripts/refresh.py
           python3 scripts/dataset.py
@@ -60,7 +71,7 @@ jobs:
       - name: Check application in a browser
         run: python3 tests/browser_smoke.py
       - name: Save verified source snapshot
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || steps.source_changes.outputs.refresh == 'true')
         run: |
           git add web/receipts.json web/receipts.csv web/watchlist.json web/calendar.json web/feed.xml web/feeds
           if ! git diff --cached --quiet; then
