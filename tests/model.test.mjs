@@ -10,3 +10,29 @@ test('June 2026 links its first and two later source tables',()=>{
  assert.equal(revision(rows.slice(1)),null); assert.equal(revision(rows.slice(0,1)),null);
  assert.match(csv(rows.map(r=>({...r,sector:'all'}))),/2026-06,all,2026-08-28,first table,0.3,https:/);
 });
+
+import {comparisons,annualChanges,regionalSeries} from '../web/model.mjs';
+test('a reversal, a return and an unavailable first estimate are different',()=>{
+ const rows=comparisons(receipts(source,'goods'));
+ const jan=rows.find(r=>r.month==='2026-01');
+ assert.equal(jan.flip,true);
+ assert.equal(jan.diff,-.3);
+ assert.equal(rows.find(r=>r.month==='2025-11').returned,true);
+ assert.equal(rows.some(r=>r.month==='2025-03'),false);
+ const zero=comparisons(new Map([['2026-01',[{initial:true,value:-1},{value:0}]]]));
+ assert.equal(zero[0].flip,false);
+});
+test('year-over-year changes use the latest matching month and retain holes',()=>{
+ const point=value=>({value,scalar:0});
+ const prices={definition:{table:'18100004',geography:'Example'},history:{
+  '2024-01-01':[point(99),point(100)],'2025-01-01':[point(104)],
+  '2025-03-01':[point(null)],'2024-03-01':[point(101)]
+ }};
+ const region=regionalSeries({prices,local:{...prices,local:true}}).get('Example');
+ const rows=annualChanges(region);
+ assert.deepEqual(rows.map(r=>r.month),['2025-01','2025-02','2025-03']);
+ assert.equal(rows[0].prices.rate.toFixed(1),'4.0');
+ assert.equal(rows[0].pay.rate,null);
+ assert.equal(rows[1].prices.rate,null);
+ assert.equal(rows[2].prices.rate,null);
+});

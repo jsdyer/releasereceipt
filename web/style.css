@@ -4,3 +4,51 @@ input{font:inherit;max-width:100%;padding:.45rem .6rem;border:1px solid #738d83;
 
 .sections{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;margin:.75rem 0 1rem;font-weight:650}#status{font-size:.86rem;color:#325d51}#gdp{margin-top:1.25rem}#explorer .selectors{margin:1rem 0}.card dd.published{font:normal .82rem/1.3 system-ui,sans-serif;margin:0;color:#3c574a}.watch-settings{margin:0 0 1rem;padding:.5rem 0}.watch-settings summary{font-size:.9rem}#watch-history-title:focus-visible{outline:2px solid #225c4c}
 @media(max-width:520px){.intro{font-size:1.04rem;margin:.65rem 0}.selectors{gap:.55rem}.sections{font-size:.92rem}.card dl{margin:.6rem 0}.card h2{font-size:1.45rem}}
+
+.examples,.steps,.legend{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
+.examples{margin-bottom:1rem}
+.paper{background:#fffdf8;border:1px solid #c8d2c6;border-radius:.4rem;margin-top:1.6rem;padding:clamp(.7rem,2vw,1.45rem)}
+.paper h2,.paper h3{margin:0}
+.paper h3{font:normal 1.55rem/1.15 Georgia,serif}
+.paper p{margin:.6rem 0}
+.paper .selectors{margin:.85rem 0}
+.plot{margin:1rem 0;cursor:pointer}
+.plot svg{display:block;max-width:100%;font:12px system-ui,sans-serif}
+.steps{gap:.4rem}
+.steps button{padding:.45rem .55rem;font-size:.92rem}
+.steps button[aria-pressed=true]{background:#144d43;color:white}
+.pine,.rust{font-weight:700}
+.pine{color:#116450}
+.rust{color:#a54018}
+#issue,#pay-summary,#tally{font-weight:650}
+#issue{margin-top:1rem}
+#ranking{display:grid;gap:.28rem}
+#ranking button{width:100%;display:grid;grid-template-columns:6rem minmax(6rem,1fr) 9rem 12rem;text-align:left;align-items:center;gap:.6rem;font-variant-numeric:tabular-nums;padding:.42rem .6rem;font-size:.96rem}
+#ranking button[aria-pressed=true]{background:#e3eadf;box-shadow:inset 4px 0 #144d43}
+.track{position:relative;display:block;height:1.6rem;background:linear-gradient(#adb9ae,#adb9ae) center / 1px 100% no-repeat,linear-gradient(#dde4dc,#dde4dc) center / 100% 1px no-repeat}
+.track>*{position:absolute;top:50%}
+.track span{height:3px;background:#748579;transform:translateY(-50%)}
+.track i{transform:translate(-50%,-50%);width:.7rem;height:.7rem;background:#116450;border-radius:50%}
+.track .start{width:.83rem;height:.83rem;background:white;border:2px solid #a54018;border-radius:0;transform:translate(-50%,-50%) rotate(45deg)}
+#pay-prices details{margin-top:1rem}
+#pay-prices td,#pay-prices th{font-size:.93rem}
+#pay-prices th:first-child{min-width:3.5rem}
+.selectors label{min-width:0;max-width:100%}
+select{width:100%;text-overflow:ellipsis}
+:focus-visible{outline:3px solid #994119;outline-offset:3px}
+@media(max-width:790px){
+  #ranking button{grid-template-columns:minmax(5rem,1fr) minmax(7rem,1.5fr);gap:.15rem .5rem;font-size:.86rem}
+  #ranking button>:nth-child(3){grid-column:2;grid-row:1}
+  #ranking button>:last-child{grid-column:1;grid-row:2}
+  .track{grid-column:2;grid-row:2}
+  .examples{font-size:.91rem}
+  #pay-prices td,#pay-prices th{font-size:.82rem}
+}
+.examples{margin-top:1rem}
+@media(max-width:520px){
+  .card dl>div{min-width:0;flex:1 1 40%}
+  .card #difference{white-space:nowrap}
+  .card .paper{margin-inline:-.4rem}
+  .selectors label{width:100%}
+  .steps button{flex:1 1 45%;font-size:.8rem}
+}

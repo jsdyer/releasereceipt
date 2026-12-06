@@ -3,13 +3,18 @@
 [Explore Canada's GDP release history](https://coolcode.ca/releasereceipt/) · [Download every observation](https://coolcode.ca/releasereceipt/receipts.csv) · [Versioned datasets](https://github.com/jsdyer/releasereceipt/releases)
 
 <!-- coolcode:guide -->
-Choose a reference month and an industry group to see the six-month window of growth estimates printed in successive Statistics Canada bulletins. The tool measures the difference between the first regular table and the latest archived table in percentage points. Select a month in the revision ranking to see the dated evidence, or download the figures and their source links.
-Follow public CPI and earnings vectors or check an arbitrary public vector on your device. Observed vintages are append-only, so later revisions do not erase what was seen earlier. Configured public series have RSS links usable in Feed Harbour and official calendar dates where a release match is available. Custom vectors keep manually checked observations on your device, without a hosted RSS feed or inferred calendar.
+Try January 2026 in goods-producing industries. Statistics Canada initially reported growth, raised its estimate and then reported a decline for that same month. Select a dot to open its bulletin. Filter the comparison to find other reversals or months that returned to the original figure. The pay and prices chart compares annual changes in weekly earnings and CPI across Canada. Follow the underlying series by RSS or check a public vector on your device.
 <!-- /coolcode:guide -->
 
 For example, Canada's June 2026 growth was +0.3% in the August 28 release and +0.4% in the September 29 release. Each table describes that same June relative to May. More complete survey and administrative information and seasonal adjustment can change an estimate. As a result, a change to a historical estimate does not imply a second change in economic activity on the publication date.
 
 [August 28 bulletin](https://www150.statcan.gc.ca/n1/daily-quotidien/260828/dq260828b-eng.htm) · [September 29 bulletin](https://www150.statcan.gc.ca/n1/daily-quotidien/260929/dq260929a-eng.htm)
+
+## Reading the charts
+
+- [January 2026 goods production](https://coolcode.ca/releasereceipt/?sector=goods&month=2026-01#estimate) tracks **one month** through successive publications. Dots have equal spacing in release order. Choose a release to read the exact publication date, the change since the preceding bulletin and the source table.
+- [Growth reversals](https://coolcode.ca/releasereceipt/?sector=goods&filter=flip#compare) require opposite nonzero signs in the first and latest archived estimates. A move to or from zero stays outside this filter. The separate “changed and came back” filter finds matching endpoints with a different intervening value. Counts require at least two releases including the first. Newer months have shorter histories. Each row uses the same scale within the selected group.
+- [Did pay keep up with prices in Nova Scotia?](https://coolcode.ca/releasereceipt/?region=Nova+Scotia&period=2026-09#pay-prices) compares year-over-year percentage changes in the [all-items CPI](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000401) and [average weekly earnings](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410022301). The default is the most recent shared comparison month. Select a point to see the underlying figures. Both series use the latest saved observation for each reference month. Missing inputs break the line. The gap subtracts the annual rates before rounding. Earnings include overtime, exclude unclassified businesses and are seasonally adjusted. CPI is unadjusted. Changes in hours or the mix of jobs can move the average. Individual purchasing power varies. The territorial capitals have CPI only.
 
 ## Coverage and data dictionary
 

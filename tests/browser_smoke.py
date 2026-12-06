@@ -41,6 +41,27 @@ def main():
                     page.locator("#download").click()
                 assert pending.value.suggested_filename == "gdp-2026-06-goods.csv"
                 page.locator("#ranking button").first.click()
+                page.select_option("#filter", "flip")
+                page.locator('#ranking button[data-month="2026-01"]').click()
+                assert "became a decline" in page.inner_text("#interpretation")
+                assert page.locator("#trail-chart circle").count() == 6
+                page.locator("#issues button").nth(1).click()
+                assert "+0.4%" in page.inner_text("#issue")
+                assert page.locator("#issue a").get_attribute("href") == page.locator("#ledger a").nth(1).get_attribute("href")
+                page.select_option("#filter", "returned")
+                page.locator('#ranking button[data-month="2025-11"]').click()
+                assert "came back" in page.inner_text("#interpretation")
+                page.select_option("#region", "Nova Scotia")
+                page.select_option("#pay-month", "2026-09")
+                assert "Nova Scotia · Sep 2026" in page.inner_text("#pay-summary")
+                assert page.locator("#pay-chart path").count() == 2
+                page.goto(page.locator("#pay-share").get_attribute("href"))
+                page.wait_for_selector("#pay-chart svg")
+                assert page.input_value("#region") == "Nova Scotia"
+                assert page.input_value("#pay-month") == "2026-09"
+                page.select_option("#region","Whitehorse, Yukon")
+                assert "Only CPI" in page.inner_text("#pay-note")
+                assert page.locator("#pay-chart path").count() == 1
                 page.locator("#watch-cards article").first.wait_for()
                 assert page.locator("#watch-cards article").count() >= 25
                 page.locator("#watch-search").fill("Nova Scotia")
@@ -78,6 +99,10 @@ def main():
                 assert page.locator("#watch-search").evaluate("el => document.activeElement === el")
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
+                page.set_viewport_size({"width": 320, "height": 800})
+                page.select_option("#region", "British Columbia")
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                assert page.locator("#pay-head").evaluate("n => n.closest('.scroll').scrollWidth <= n.closest('.scroll').clientWidth")
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: GDP selection, source links, export, ranking and mobile layout")

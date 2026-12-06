@@ -1,7 +1,7 @@
 {
   "id": "releasereceipt",
   "title": "Release Receipt",
-  "description": "Follow Statistics Canada releases, watch series and inspect changes to previously published values.",
+  "description": "See when Canada’s GDP estimates changed direction, compare weekly earnings with consumer prices and follow Statistics Canada releases.",
   "category": "money",
   "tags": [
     "GDP",
@@ -12,7 +12,12 @@
     "earnings",
     "watchlist",
     "RSS",
-    "calendar"
+    "calendar",
+    "inflation",
+    "weekly pay",
+    "GDP growth",
+    "cost of living",
+    "wage growth"
   ],
   "icon": "receipt-text",
   "url": "/releasereceipt/",
