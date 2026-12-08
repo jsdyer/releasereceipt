@@ -1,4 +1,5 @@
-import {receipts, revision, sectors, csv, comparisons} from './model.mjs';
+import {displayPoint} from "./watch-model.mjs";
+import {through,observedBy,receipts, revision, sectors, csv, comparisons} from './model.mjs';
 import {get,node,short,rate,signed,timeline} from './charts.mjs';
 const monthName = month => new Intl.DateTimeFormat('en-CA', {month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(month+'-01T00:00:00Z'));
 
@@ -9,7 +10,20 @@ async function init() {
   const response = await fetch('./receipts.json');
   if (!response.ok) throw new Error('archive unavailable');
   const archive = await response.json();
-  let grouped;
+  let grouped, series;
+  const cutoff=get('asof'), menu=get('observed-series');
+  cutoff.min=archive.releases.map(r=>r.published).sort()[0];
+  function drawObserved(){
+    if(!series)return;
+    const item=series[menu.value], rows=observedBy(item,cutoff.value);
+    get('observed-note').textContent='Vector '+menu.value+' · '+(cutoff.value||'Full archive')+' · '+(rows.length?rows.length+' periods':'No versions saved by this date');
+    get('observed-table').href='https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid='+item.definition.table+'01';
+    get('observed-body').replaceChildren(...rows.map(([month,r])=>{
+      const tr=document.createElement('tr');
+      for(const v of [month,displayPoint(r,item.definition.unit),r.observed_at.slice(0,10)])tr.insertCell().textContent=v;
+      return tr;
+    }));
+  }
   function draw() {
     const key = get('month').value;
     const rows = grouped.get(key);
@@ -31,13 +45,19 @@ async function init() {
       for (const value of [row.published, rate(row.value), row.initial ? 'Preliminary' : 'Later release']) tr.insertCell().textContent=value;
       const a=document.createElement('a'); a.href=row.table; a.textContent='Open table ↗'; tr.insertCell().append(a); return tr;
     }));
-    const url=new URL(location.href); url.searchParams.set('month',key); url.searchParams.set('sector',get('sector').value); history.replaceState(null,'',url);
+    const url=new URL(location.href); if(cutoff.value)url.searchParams.set('asof',cutoff.value);else url.searchParams.delete('asof');
+    if(menu.value)url.searchParams.set('vectorAt',menu.value);
+    drawObserved();
+    url.searchParams.set('month',key); url.searchParams.set('sector',get('sector').value); history.replaceState(null,'',url);
     url.hash='estimate';get('share').href=url;
     url.hash='compare';get('compare-share').href=url;
     for(const b of get('ranking').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.month===key);
   }
   function group(initialMonth) {
-    grouped = receipts(archive.releases, get('sector').value);
+    if(!cutoff.validity.valid)cutoff.value=cutoff.min;
+    const selected=through(archive.releases,cutoff.value);
+    get('cut-note').textContent=(cutoff.value?'Through '+cutoff.value:'Full archive')+' · Last included GDP bulletin '+selected.map(r=>r.published).sort().at(-1)+'. Charts, rankings and the selected history download use this cutoff.';
+    grouped = receipts(selected, get('sector').value);
     const months=[...grouped.keys()].sort().reverse();
     get('month').replaceChildren(...months.map(m=>option(m,monthName(m))));
     const ranking=comparisons(grouped).sort((a,b)=>Math.abs(b.diff)-Math.abs(a.diff));
@@ -85,7 +105,16 @@ async function init() {
     if([...get(id).options].some(o=>o.value===params.get(id)))get(id).value=params.get(id);
   }
   if (Object.hasOwn(sectors,params.get('sector'))) get('sector').value=params.get('sector');
+  cutoff.value=params.get('asof')||'';
+  cutoff.onchange=()=>group(get('month').value);
+  get('today').onclick=()=>{cutoff.value='';cutoff.onchange()};
   group(params.get('month'));
+  fetch('./watchlist.json').then(r=>r.json()).then(d=>{
+    series=d.series;
+    menu.replaceChildren(...Object.entries(series).map(([id,s])=>option(id,s.definition.label)));
+    if(Object.hasOwn(series,params.get('vectorAt')))menu.value=params.get('vectorAt');
+    menu.onchange=draw;drawObserved();
+  }).catch(()=>{get('observed-note').textContent='The saved series could not be opened.'});
   function selectGDP() {
     const url=new URL(location.href);
     url.hash='estimate';

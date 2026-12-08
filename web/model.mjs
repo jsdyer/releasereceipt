@@ -68,3 +68,14 @@ export function annualChanges(region) {
   }
   return rows;
 }
+
+// GDP uses bulletin publication dates. A monitored vector can only be reconstructed
+// from the time we first saved a version, even if the underlying month is much older.
+export function through(releases, day) {
+  return releases.filter(r=>!day || r.published<=day);
+}
+export function observedBy(series, day) {
+  return Object.entries(series.history).map(([month,rows])=>[
+    month,rows.filter(r=>!day||r.observed_at.slice(0,10)<=day).at(-1)
+  ]).filter(([,row])=>row).sort(([a],[b])=>b.localeCompare(a));
+}

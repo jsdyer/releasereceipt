@@ -31,6 +31,10 @@ def main():
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
+                page.fill("#asof","2026-05-31")
+                page.wait_for_function("()=>document.getElementById('cut-note').textContent.includes('2026-05-31')")
+                assert all(d<="2026-05-31" for d in page.locator("#ledger td:first-child").all_text_contents())
+                page.click("#today")
                 page.locator("#month").select_option("2026-06")
                 assert "June 2026" in page.locator("#selection").inner_text()
                 assert page.locator("#first").inner_text() == "+0.3%"

@@ -36,3 +36,11 @@ test('year-over-year changes use the latest matching month and retain holes',()=
  assert.equal(rows[1].prices.rate,null);
  assert.equal(rows[2].prices.rate,null);
 });
+
+import {through,observedBy} from '../web/model.mjs';
+test('cutoff includes the day and never backdates later observations',()=>{
+ assert.equal(through([{published:'2026-03-01'},{published:'2026-04-01'}],'2026-03-01').length,1);
+ const s={history:{jan:[{observed_at:'2026-03-10T01:00Z',value:1},{observed_at:'2026-03-20T01:00Z',value:2}]}};
+ assert.deepEqual(observedBy(s,'2026-03-09'),[]);
+ assert.equal(observedBy(s,'2026-03-10')[0][1].value,1);
+});

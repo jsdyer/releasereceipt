@@ -4,6 +4,7 @@
 
 <!-- coolcode:guide -->
 Try January 2026 in goods-producing industries. Statistics Canada initially reported growth, raised its estimate and then reported a decline for that same month. Select a dot to open its bulletin. Filter the comparison to find other reversals or months that returned to the original figure. The pay and prices chart compares annual changes in weekly earnings and CPI across Canada. Follow the underlying series by RSS or check a public vector on your device.
+Choose a cutoff date to replay GDP releases and rankings. CPI and earnings use the date each version was first saved here.
 <!-- /coolcode:guide -->
 
 For example, Canada's June 2026 growth was +0.3% in the August 28 release and +0.4% in the September 29 release. Each table describes that same June relative to May. More complete survey and administrative information and seasonal adjustment can change an estimate. As a result, a change to a historical estimate does not imply a second change in economic activity on the publication date.
@@ -77,3 +78,5 @@ The upcoming calendar is captured from the [official major economic release sche
 ### Expand or customize
 
 Edit `config/watchlist.json` to add a verified StatCan vector and its 8-digit table, clear label, exact geography, source unit and optional official calendar title prefix. Set `latest_periods` (1–240) and maximum series count; defaults do not cap visitor custom lookups. Use the [WDS guide](https://www.statcan.gc.ca/en/developers/wds/user-guide) and the source CSV's VECTOR column to verify each combination. Run `python scripts/watchlist.py`, test/build and commit its JSON/RSS output. Removed public vectors keep historical data/feed archives and are labelled inactive. A failed source/calendar validation stops before updating output. Scheduled collection remains Tuesday/Friday 17:31 UTC and includes the original GDP archive, vector watchlist and calendar. `watchlist.json.checked_at` independently probes this new collection. No API key or Worker change is required.
+
+The date control limits the GDP release list before grouping, exporting and comparing. Share it with `?sector=goods&month=2026-01&asof=2026-05-31#estimate`. The observed series table uses UTC capture days in the scheduled watchlist archive. Its source link opens the full Statistics Canada table. No extra collection is required.
