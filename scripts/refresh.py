@@ -11,6 +11,7 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 FILE = ROOT / "web/receipts.json"
 DOMAIN = "www150.statcan.gc.ca"
+REAL_TIME = "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3610049101"
 GROUPS = {"All industries": "all", "Goods-producing industries": "goods", "Services-producing industries": "services"}
 MONTHS = {month.lower(): n for n, month in enumerate(month_name) if n}
 MONTH_RE = r"(" + "|".join(MONTHS) + r")\s*(20\d{2})"
@@ -136,7 +137,7 @@ def collect(known, url):
         if not match:
             raise ValueError(f"Unrecognized bulletin title {url}")
         month = iso_month(match)
-        table = matching_link(article, r"Table\s*1\s*Monthly gross domestic product by industry", url)
+        table = matching_link(article, r"Table\s*[0-9]+\s*Monthly gross domestic product by industry", url)
         additions.append(dict(published=published, month=month, article=url, table=table, series=series_from_table(fetch(table), month)))
         url = matching_link(article, r"^Previous release$", url)
 
@@ -150,6 +151,14 @@ def validate(releases):
         assert date.fromisoformat(release["published"])
         if set(release["series"]) != set(GROUPS.values()) or any(len(v) != 6 for v in release["series"].values()):
             raise ValueError("Incomplete industry data")
+        if release.get("method") == "derived":
+            if release["table"] != REAL_TIME or release["article"] != REAL_TIME:
+                raise ValueError("Unknown vintage source")
+            for sector, rates in release["series"].items():
+                values = release["levels"][sector]
+                if len(values) != 7 or not all(v > 0 for v in values) or rates != [round((b/a-1)*100,1) for a,b in zip(values,values[1:])]:
+                    raise ValueError("Archived GDP rates do not match levels")
+            continue
         for key in ("table", "article"):
             if not release[key].startswith(f"https://{DOMAIN}/n1/daily-quotidien/"):
                 raise ValueError("Unknown source")

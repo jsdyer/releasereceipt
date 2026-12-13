@@ -23,9 +23,9 @@ def description(releases):
     begin, end = shift(releases[0]["month"], -5), releases[-1]["month"]
     return {"@context":"https://schema.org","@type":"Dataset","@id":BASE+"#dataset","url":BASE,
             "name":"Canadian monthly GDP growth estimates by publication date",
-            "description":"Canada's seasonally adjusted month-over-month real GDP growth as reported in successive Statistics Canada bulletins. Each record identifies its reference month, publication date, industry aggregate, published growth rate and archived source table.",
+            "description":"Canada's seasonally adjusted month-over-month real GDP growth from successive Statistics Canada releases. For pre-October 2025 releases, growth is calculated from two levels in the same vintage. Each record identifies its reference month, publication date, industry aggregate, growth rate and archived source table.",
             "creator":{"@type":"Organization","name":"CoolCode","url":"https://coolcode.ca/"},
-            "isBasedOn":"https://doi.org/10.25318/3610043401-eng","spatialCoverage":"Canada",
+            "isBasedOn":["https://doi.org/10.25318/3610043401-eng","https://doi.org/10.25318/3610049101-eng"],"spatialCoverage":"Canada",
             "temporalCoverage":f"{begin}/{end}","dateModified":releases[-1]["published"],
             "license":"https://www.statcan.gc.ca/en/terms-conditions/open-licence",
             "distribution":[{"@type":"DataDownload","encodingFormat":fmt,"contentUrl":BASE+"receipts."+ext}

@@ -55,3 +55,7 @@ select{width:100%;text-overflow:ellipsis}
 .cutoff{padding:1rem;background:#e8f2ec;color:#172e32;margin:.7rem 0;border-left:5px solid #216155}
 .cutoff a{color:#125341}.cutoff input{font:inherit;padding:.4rem;max-width:100%}
 #observed-series{max-width:100%}
+
+#ranking {max-height:34rem;overflow:auto;scroll-padding:8px;padding:5px}
+#ledger details {font-size:.88rem;white-space:normal;max-width:25rem}
+#ledger summary {cursor:pointer;text-decoration:underline}

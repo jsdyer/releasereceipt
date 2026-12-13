@@ -11,7 +11,14 @@ class ArchiveTests(unittest.TestCase):
         releases = json.loads(FILE.read_text())["releases"]
         validate(releases)
         self.assertEqual(len(description(releases)["distribution"]), 2)
-        self.assertEqual(releases[0]["published"], "2025-10-31")
+        self.assertEqual(releases[0]["published"], "2015-03-03")
+        self.assertEqual(releases[0]["month"], "2014-12")
+        self.assertEqual(len([r for r in releases if r.get("method")=="derived"]), 128)
+        self.assertEqual(releases[0]["series"]["all"][-1],0.3)
+        broken = json.loads(json.dumps(releases[0]))
+        broken["levels"]["goods"][-1] *= 2
+        with self.assertRaisesRegex(ValueError, "levels"):
+            validate([broken])
         with self.assertRaises(ValueError):
             validate(releases[:1]+releases[2:])
 

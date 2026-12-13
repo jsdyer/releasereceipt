@@ -10,12 +10,16 @@
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to content</a>
 <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; method ↗</a></header>
 <main id="main"><h1>{{TITLE}}</h1><p class="intro">Did Canada’s economy grow or shrink? Pick one month and see how Statistics Canada revised its estimate as more information arrived.</p>
-<nav class="sections" aria-label="Explore releases"><a href="#gdp">See GDP revisions</a><a href="#cutoff">As of a date</a><a href="#pay-prices">Did pay keep up with prices?</a><a href="#watch-search">Find a CPI or earnings series</a></nav>
+<nav class="sections" aria-label="Explore releases"><a href="#gdp">GDP releases since 2015</a><a href="#cutoff">As of a date</a><a href="#pay-prices">Did pay keep up with prices?</a><a href="#watch-search">Find a CPI or earnings series</a></nav>
 <p id="status" role="status">Loading archived releases…</p>
 <h2 id="gdp">Monthly GDP growth</h2><section id="explorer" hidden><div class="selectors">
 <label>Industry group<select id="sector"><option value="all">All industries</option><option value="goods">Goods-producing industries</option><option value="services">Services-producing industries</option></select></label>
 <label>Reference month<select id="month"></select></label></div>
 
+<div class="examples" aria-label="Historical GDP examples"><strong>Replay</strong>
+<a href="?sector=all&amp;month=2014-12#estimate">First complete history · Dec 2014</a>
+<a href="?sector=all&amp;month=2020-04#estimate">April 2020 shutdown</a>
+<a href="?sector=services&amp;month=2020-06#estimate">Services in June 2020</a></div>
 <div class="card" id="estimate"><h2 id="selection" tabindex="-1"></h2><dl><div><dt>First published table</dt><dd id="first"></dd><dd class="published" id="first-date"></dd></div><div><dt>Latest archived table</dt><dd id="latest"></dd><dd class="published" id="latest-date"></dd></div><div><dt>Revision (percentage points)</dt><dd id="difference"></dd></div></dl><p id="interpretation"></p>
 <div class="cutoff" id="cutoff"><label>What was known by <input type="date" id="asof"></label> <button id="today">Use full archive</button><p id="cut-note" role="status"></p><a href="#observed">Check saved CPI and earnings on this date</a></div>
 <div class="paper" id="trail">
@@ -26,7 +30,8 @@
 <a href="?sector=goods&amp;month=2026-01#estimate">Growth turns into a decline</a>
 <a href="?sector=goods&amp;month=2025-11#estimate">Back to the first estimate</a>
 <a href="?sector=all&amp;month=2026-06#estimate">June growth climbs</a></div>
-<h2>What each release said</h2><div class="scroll"><table><thead><tr><th>Publication date</th><th>Monthly growth</th><th>Stage</th><th>Source</th></tr></thead><tbody id="ledger"></tbody></table></div>
+<h2>What each release said</h2>
+<p id="origin"></p><div class="scroll"><table><thead><tr><th>Publication date</th><th>Monthly growth</th><th>Stage</th><th>Source</th></tr></thead><tbody id="ledger"></tbody></table></div>
 <p><button id="download">Download this history (.csv)</button></p>
 <section id="compare" class="paper"><h2>How often did the estimate change?</h2>
 <p id="tally"></p><a href="#gdp">Change industry group ↑</a><p>Each row follows two estimates of the same month’s growth relative to the previous month. Pick a row to inspect every release. Only months with a first table and at least one later table appear. Recent months have had fewer chances to change.</p>
@@ -36,7 +41,7 @@
 <ol id="ranking"></ol><p id="empty" role="status"></p><a id="compare-share">Link to these months</a></section>
 </section>
 <p><a href="./receipts.csv">Download all observations (.csv)</a> · <a href="./receipts.json">JSON</a> · <a href="./DATA-LICENCE.txt">Data attribution</a></p>
-<details><summary>What counts as a revision?</summary><p>Each bulletin gives six consecutive months of seasonally adjusted real GDP growth relative to the preceding month, rounded to one decimal place. The newest month is a preliminary estimate. Later tables can reflect new survey information and seasonal adjustments. A move from +0.3% to +0.4% is a revision of +0.1 percentage points.</p><p>The archive follows the regular monthly tables. Advance headline estimates and later benchmark revisions outside the six-column window are separate. Zero includes published values rounded to positive or negative zero. A missing first table means the archive starts after that month’s original release.</p></details>
+<details><summary>What counts as a revision?</summary><p>Each release here covers six consecutive months of seasonally adjusted real GDP growth relative to the preceding month, rounded to one decimal place. The newest month is a preliminary estimate. Later tables can reflect new survey information and seasonal adjustments. A move from +0.3% to +0.4% is a revision of +0.1 percentage points.</p><p>The archive follows the regular monthly tables. Advance headline estimates and later benchmark revisions outside the six-column window are separate. Zero includes published values rounded to positive or negative zero. A missing first table means the archive starts after that month’s original release.</p></details>
 <section id="pay-prices" class="paper" hidden>
 <h2>Did pay keep up with prices?</h2>
 <p>Compare each month with the same month a year earlier. When the solid green line is higher, average weekly earnings outpaced consumer prices. Territorial capitals have prices only.</p>

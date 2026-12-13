@@ -40,10 +40,21 @@ async function init() {
     if(diff===0 && rows.some(r=>r.value!==latest.value))get('interpretation').textContent+=' It changed in between and came back.';
     if(first && first.value*latest.value<0)get('interpretation').textContent+=first.value>0?' Reported growth became a decline.':' A reported decline became growth.';
     timeline(rows,monthName(key));
+    const derived=rows.filter(r=>r.derived);
+    get('origin').textContent=derived.length?
+      'Rows marked “From levels” use the two consecutive monthly GDP levels from that release of StatCan table 36-10-0491-01. Growth is the percentage change, rounded to one decimal. Other rows use printed rates from The Daily.':
+      'These rates come directly from Statistics Canada’s published monthly tables.';
     get('ledger').replaceChildren(...rows.map(row=>{
       const tr=document.createElement('tr');
       for (const value of [row.published, rate(row.value), row.initial ? 'Preliminary' : 'Later release']) tr.insertCell().textContent=value;
-      const a=document.createElement('a'); a.href=row.table; a.textContent='Open table ↗'; tr.insertCell().append(a); return tr;
+      const a=document.createElement('a'); a.href=row.table; a.textContent=row.derived?'From levels · v'+row.vector+' ↗':'Open table ↗';
+      tr.insertCell().append(a);
+      if(row.derived){
+        const detail=node('details');
+        detail.append(node('summary','See calculation'),node('p','('+row.levels[1].toLocaleString('en-CA')+' ÷ '+row.levels[0].toLocaleString('en-CA')+' − 1) × 100 = '+rate(row.value)+'. Levels in millions of chained dollars, seasonally adjusted at annual rates.'));
+        tr.lastElementChild.append(detail);
+      }
+      return tr;
     }));
     const url=new URL(location.href); if(cutoff.value)url.searchParams.set('asof',cutoff.value);else url.searchParams.delete('asof');
     if(menu.value)url.searchParams.set('vectorAt',menu.value);
@@ -56,7 +67,7 @@ async function init() {
   function group(initialMonth) {
     if(!cutoff.validity.valid)cutoff.value=cutoff.min;
     const selected=through(archive.releases,cutoff.value);
-    get('cut-note').textContent=(cutoff.value?'Through '+cutoff.value:'Full archive')+' · Last included GDP bulletin '+selected.map(r=>r.published).sort().at(-1)+'. Charts, rankings and the selected history download use this cutoff.';
+    get('cut-note').textContent=(cutoff.value?'Through '+cutoff.value:'Full archive')+' · Last included GDP release '+selected.map(r=>r.published).sort().at(-1)+'. Charts, rankings and the selected history download use this cutoff.';
     grouped = receipts(selected, get('sector').value);
     const months=[...grouped.keys()].sort().reverse();
     get('month').replaceChildren(...months.map(m=>option(m,monthName(m))));

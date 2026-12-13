@@ -31,6 +31,9 @@ def main():
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
+                page.select_option("#month","2020-04")
+                assert page.locator("#ledger details").count() == 6
+                assert "From levels" in page.inner_text("#origin")
                 page.fill("#asof","2026-05-31")
                 page.wait_for_function("()=>document.getElementById('cut-note').textContent.includes('2026-05-31')")
                 assert all(d<="2026-05-31" for d in page.locator("#ledger td:first-child").all_text_contents())

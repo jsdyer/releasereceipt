@@ -5,6 +5,7 @@
 <!-- coolcode:guide -->
 Try January 2026 in goods-producing industries. Statistics Canada initially reported growth, raised its estimate and then reported a decline for that same month. Select a dot to open its bulletin. Filter the comparison to find other reversals or months that returned to the original figure. The pay and prices chart compares annual changes in weekly earnings and CPI across Canada. Follow the underlying series by RSS or check a public vector on your device.
 Choose a cutoff date to replay GDP releases and rankings. CPI and earnings use the date each version was first saved here.
+Explore releases back to March 2015. Try April 2020, then open a calculation to see how the growth rate follows from the two GDP levels in that release.
 <!-- /coolcode:guide -->
 
 For example, Canada's June 2026 growth was +0.3% in the August 28 release and +0.4% in the September 29 release. Each table describes that same June relative to May. More complete survey and administrative information and seasonal adjustment can change an estimate. As a result, a change to a historical estimate does not imply a second change in economic activity on the publication date.
@@ -19,7 +20,13 @@ For example, Canada's June 2026 growth was +0.3% in the August 28 release and +0
 
 ## Coverage and data dictionary
 
-The archive starts with the October 31, 2025 bulletin. Each bulletin covers six reference months and three national aggregates. The earliest five months can have later estimates even when the first publication predates this archive. Publication dates, reference months and latest source check are displayed independently in the explorer. Source tables give seasonally adjusted growth at basic prices in chained volume terms. Each snapshot covers the six months printed in that bulletin. Longer-term benchmark revisions and advance estimates in the article text fall outside this collection.
+The archive begins with the March 3, 2015 release. The first complete history is December 2014. [Replay April 2020](https://coolcode.ca/releasereceipt/?sector=all&month=2020-04#estimate) and try setting the cutoff to July 31, 2020.
+
+The 128 releases through September 2025 come from [Statistics Canada real-time table 36-10-0491-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3610049101). Choose its Release dimension by publication_date. For each sector we take that vintage’s last seven monthly seasonally adjusted annualized GDP levels, divide each by the preceding month, subtract one and multiply by 100. Rates use one decimal place. Earlier base years differ. We never divide levels across releases. In receipts.json, method "derived" distinguishes these releases, vectors identifies the official series and levels stores seven levels in millions of chained dollars per group. Their article and table fields point to the real-time table. The CSV identifies them by source_table.
+
+Starting October 31, 2025, the archive uses the printed rates in The Daily. All 252 values in the original 14 releases matched our calculation from levels for the same vintages. Rounded levels and benchmark changes can affect historical rates. This six-month window captures early revisions only.
+
+ Each bulletin covers six reference months and three national aggregates. The earliest five months can have later estimates even when the first publication predates this archive. Publication dates, reference months and latest source check are displayed independently in the explorer. Source tables give seasonally adjusted growth at basic prices in chained volume terms. Each snapshot covers the six months printed in that bulletin. Longer-term benchmark revisions and advance estimates in the article text fall outside this collection.
 
 | CSV column | Meaning |
 | --- | --- |
@@ -28,11 +35,14 @@ The archive starts with the October 31, 2025 bulletin. Each bulletin covers six 
 | publication_date | Date Statistics Canada published this vintage |
 | publication_stage | First table for the newest month in a release, later table for the previous five |
 | monthly_growth_percent | Real GDP change from the preceding month, rounded to one decimal in the source |
-| source_table | Direct link to the exact vintage used |
+| source_table | Daily source or real-time table, with publication_date identifying the vintage |
 
 The JSON groups rows by bulletin, with each array running from oldest to newest month. A published -0.0 and 0.0 have the same numerical value here. The rank uses the absolute percentage-point difference at displayed precision and requires a first and at least one later table. The current selection is reflected in the address for sharing. Browsing uses saved public observations and the site's shared visit counter.
 
 ## Maintenance
+
+The historical prefix is fixed. To reproduce it, run `python3 scripts/vintages.py` from the repo root, then verify the diff. It reads the release dimension with StatCan WDS getCubeMetadata and batches the three GDP series by release using getDataFromCubePidCoordAndLatestNPeriods. It rejects missing months, units or changed overlap with The Daily. The normal twice-weekly job keeps adding current releases as before. No FRED or ALFRED data enters this project.
+
 
 The scheduled Pages workflow reads Statistics Canada’s key-indicator release calendar twice a week. It selects the latest published monthly GDP-by-industry bulletin and follows its previous-release links until it reaches an existing bulletin. A changed table layout or missing month fails the refresh, preserving the last working deployment. The workflow regenerates the long-format CSV, checks the build and browser interactions, then saves the verified update and deploys it. A manual run of **Browser tool · Check and publish** also refreshes the archive.
 

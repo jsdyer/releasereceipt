@@ -18,7 +18,9 @@ test('a reversal, a return and an unavailable first estimate are different',()=>
  assert.equal(jan.flip,true);
  assert.equal(jan.diff,-.3);
  assert.equal(rows.find(r=>r.month==='2025-11').returned,true);
- assert.equal(rows.some(r=>r.month==='2025-03'),false);
+ assert.equal(rows.some(r=>r.month==='2025-03'),true);
+ assert.equal(rows.some(r=>r.month==='2014-07'),false);
+ assert.equal(receipts(source,'all').get('2020-04').filter(r=>r.derived).length,6);
  const zero=comparisons(new Map([['2026-01',[{initial:true,value:-1},{value:0}]]]));
  assert.equal(zero[0].flip,false);
 });

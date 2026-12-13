@@ -17,7 +17,9 @@
     "weekly pay",
     "GDP growth",
     "cost of living",
-    "wage growth"
+    "wage growth",
+    "GDP vintages",
+    "real-time data"
   ],
   "icon": "receipt-text",
   "url": "/releasereceipt/",
@@ -26,7 +28,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Archived GDP bulletins, StatCan vector observations and the official release calendar separate publication, reference and capture dates.",
+    "detail": "Statistics Canada GDP releases since March 2015, vector observations and the release calendar separate publication, reference and capture dates.",
     "cadence": "Twice weekly",
     "probes": [
       {

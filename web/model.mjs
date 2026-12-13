@@ -11,7 +11,9 @@ export function receipts(releases, sector) {
     release.series[sector].forEach((value, index, values) => {
       const month = shiftMonth(release.month, index + 1 - values.length);
       if (!months.has(month)) months.set(month, []);
-      months.get(month).push({month, value, initial: month === release.month, published: release.published, table: release.table});
+      months.get(month).push({month, value, initial: month === release.month, published: release.published, table: release.table,
+        derived:release.method==='derived', vector:release.vectors?.[sector],
+        levels:release.levels?.[sector]?.slice(index,index+2)});
     });
   }
   return months;
