@@ -1,3 +1,5 @@
+import {drawerVisit,compareCpi} from "./drawer.mjs";
+import {shiftMonth} from "./model.mjs";
 import {displayPoint} from "./watch-model.mjs";
 import {through,observedBy,receipts, revision, sectors, csv, comparisons} from './model.mjs';
 import {get,node,short,rate,signed,timeline} from './charts.mjs';
@@ -10,16 +12,46 @@ async function init() {
   const response = await fetch('./receipts.json');
   if (!response.ok) throw new Error('archive unavailable');
   const archive = await response.json();
-  let grouped, series;
+  let grouped, series, visit;
+  function resetVisit(){
+    if (!visit) return;
+    visit=null;
+    get("drawer").hidden=true;
+    const url=new URL(location.href);
+    for (const k of ["period","captured","from","pin","card"]) url.searchParams.delete(k);
+    history.replaceState(null,"",url);
+  }
+  function showVisit(item,rows){
+    const {period, captured, back}=visit;
+    const {current, prior, change}=compareCpi(rows,period);
+    get("drawer-title").textContent=item.definition.geography+" · "+monthName(period);
+    get("drawer-time").textContent="All-items CPI · v"+visit.id+" · Data Drawer captured "+
+      captured.replace("T"," ").replace("Z"," UTC")+".";
+    get("drawer-readings").replaceChildren(...[prior,current].map((point,i)=>{
+      const box=node("div");
+      box.append(node("span",short(shiftMonth(period,i ? 0 : -12))),
+        node("strong",point?.value!=null ? displayPoint(point,"").trim() : "Unavailable"),
+        node("small",point ? "Saved "+new Date(point.observed_at).toISOString().slice(0,19).replace("T"," ")+" UTC" : "No version saved by then"));
+      return box;
+    }));
+    get("drawer-result").textContent=change===null ?
+      "The two index levels needed for a year-over-year comparison were not both available at that time." :
+      "Annual change "+rate(change)+" · Divide the later index by the earlier one, subtract 1 and multiply by 100. The index averaged 100 in 2002.";
+    get("drawer-back").href=back;
+    get("drawer-share").href=location.href;
+    get("drawer").hidden=false;
+  }
   const cutoff=get('asof'), menu=get('observed-series');
   cutoff.min=archive.releases.map(r=>r.published).sort()[0];
   function drawObserved(){
     if(!series)return;
-    const item=series[menu.value], rows=observedBy(item,cutoff.value);
-    get('observed-note').textContent='Vector '+menu.value+' · '+(cutoff.value||'Full archive')+' · '+(rows.length?rows.length+' periods':'No versions saved by this date');
+    const item=series[menu.value], rows=observedBy(item,cutoff.value,visit?.captured);
+    if(visit)showVisit(item,rows);
+    get('observed-note').textContent='Vector '+menu.value+' · '+(visit?.captured||cutoff.value||'Full archive')+' · '+(rows.length?rows.length+' periods':'No versions saved by this date');
     get('observed-table').href='https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid='+item.definition.table+'01';
     get('observed-body').replaceChildren(...rows.map(([month,r])=>{
       const tr=document.createElement('tr');
+      if (visit && month === visit.period+"-01") tr.setAttribute("aria-current","true");
       for(const v of [month,displayPoint(r,item.definition.unit),r.observed_at.slice(0,10)])tr.insertCell().textContent=v;
       return tr;
     }));
@@ -117,14 +149,17 @@ async function init() {
   }
   if (Object.hasOwn(sectors,params.get('sector'))) get('sector').value=params.get('sector');
   cutoff.value=params.get('asof')||'';
-  cutoff.onchange=()=>group(get('month').value);
+  cutoff.onchange=()=>{resetVisit();group(get('month').value)};
   get('today').onclick=()=>{cutoff.value='';cutoff.onchange()};
   group(params.get('month'));
   fetch('./watchlist.json').then(r=>r.json()).then(d=>{
     series=d.series;
     menu.replaceChildren(...Object.entries(series).map(([id,s])=>option(id,s.definition.label)));
     if(Object.hasOwn(series,params.get('vectorAt')))menu.value=params.get('vectorAt');
-    menu.onchange=draw;drawObserved();
+    visit=drawerVisit(params,series);
+    menu.onchange=()=>{resetVisit();draw();};
+    drawObserved();
+    if(location.hash==="#observed") get("observed").scrollIntoView();
   }).catch(()=>{get('observed-note').textContent='The saved series could not be opened.'});
   function selectGDP() {
     const url=new URL(location.href);

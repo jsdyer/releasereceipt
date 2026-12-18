@@ -76,8 +76,8 @@ export function annualChanges(region) {
 export function through(releases, day) {
   return releases.filter(r=>!day || r.published<=day);
 }
-export function observedBy(series, day) {
+export function observedBy(series, day, exact = null) {
   return Object.entries(series.history).map(([month,rows])=>[
-    month,rows.filter(r=>!day||r.observed_at.slice(0,10)<=day).at(-1)
+    month,rows.filter(r=>exact ? Date.parse(r.observed_at)<=Date.parse(exact) : !day||r.observed_at.slice(0,10)<=day).at(-1)
   ]).filter(([,row])=>row).sort(([a],[b])=>b.localeCompare(a));
 }

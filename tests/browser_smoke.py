@@ -110,6 +110,15 @@ def main():
                 page.select_option("#region", "British Columbia")
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 assert page.locator("#pay-head").evaluate("n => n.closest('.scroll').scrollWidth <= n.closest('.scroll').clientWidth")
+                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/?vectorAt=41691513&period=2026-10&captured=2026-12-13T04%3A35%3A19Z#observed")
+                page.wait_for_selector("#drawer")
+                assert "Nova Scotia" in page.inner_text("#drawer-title")
+                assert "+5.9%" in page.inner_text("#drawer-result")
+                assert "id=CA-NS" in page.get_attribute("#drawer-back","href")
+                assert "2026-10-01" in page.inner_text('#observed-body tr[aria-current]')
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                page.select_option("#observed-series","41690973")
+                assert page.is_hidden("#drawer") and "captured=" not in page.url
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: GDP selection, source links, export, ranking and mobile layout")

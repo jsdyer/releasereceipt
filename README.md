@@ -6,11 +6,18 @@
 Try January 2026 in goods-producing industries. Statistics Canada initially reported growth, raised its estimate and then reported a decline for that same month. Select a dot to open its bulletin. Filter the comparison to find other reversals or months that returned to the original figure. The pay and prices chart compares annual changes in weekly earnings and CPI across Canada. Follow the underlying series by RSS or check a public vector on your device.
 Choose a cutoff date to replay GDP releases and rankings. CPI and earnings use the date each version was first saved here.
 Explore releases back to March 2015. Try April 2020, then open a calculation to see how the growth rate follows from the two GDP levels in that release.
+Open an all-items CPI link from Data Drawer. Compare the index in the selected month with its level one year earlier using only versions saved by the capture time. Follow Return to Data Drawer to revisit that period.
 <!-- /coolcode:guide -->
 
 For example, Canada's June 2026 growth was +0.3% in the August 28 release and +0.4% in the September 29 release. Each table describes that same June relative to May. More complete survey and administrative information and seasonal adjustment can change an estimate. As a result, a change to a historical estimate does not imply a second change in economic activity on the publication date.
 
 [August 28 bulletin](https://www150.statcan.gc.ca/n1/daily-quotidien/260828/dq260828b-eng.htm) · [September 29 bulletin](https://www150.statcan.gc.ca/n1/daily-quotidien/260929/dq260929a-eng.htm)
+
+## Recheck a Data Drawer chart
+
+[October 2026 in Nova Scotia](https://coolcode.ca/releasereceipt/?vectorAt=41691513&period=2026-10&captured=2026-12-13T04%3A35%3A19Z&from=2025-10#observed) shows 168.8 rising to 178.8, or +5.9% over a year. The timestamps are the two tools’ own archive times, separate from StatCan release times. The selected CPI table stops at the incoming UTC second. Changing the saved series or cutoff exits the linked comparison. GDP still follows the GDP cutoff. If either index was unavailable then, no change is calculated.
+
+The public link carries the vector, reference month, UTC capture and optional chart or date-range keys. No saved watchlist is shared. To add another all-items vector from table 18-10-0004-01, check its geography and base, register it in the public watchlist and pair its numeric ID with the Data Drawer area code in `web/drawer.mjs` and Data Drawer’s `web/cpi-receipt.mjs`. Rebuild both and test both directions on the same month.
 
 ## Reading the charts
 

@@ -59,3 +59,14 @@ select{width:100%;text-overflow:ellipsis}
 #ranking {max-height:34rem;overflow:auto;scroll-padding:8px;padding:5px}
 #ledger details {font-size:.88rem;white-space:normal;max-width:25rem}
 #ledger summary {cursor:pointer;text-decoration:underline}
+
+#observed{scroll-margin-top:6rem}
+#drawer{background:#e8f2ec;border-top:4px solid #216155;padding:1rem;overflow-wrap:anywhere}
+#drawer p{margin:.3rem 0 .75rem}
+#drawer h3{margin:0;font:1.5rem/1.2 Georgia,serif}
+#drawer-time,#drawer-readings small{font-size:.82rem;color:#33534b}
+#drawer-readings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr));gap:.6rem}
+#drawer-readings div{background:#fffdf7;border:1px solid #a1b7a6;padding:.7rem;display:grid}
+#drawer-readings strong{font:2rem Georgia,serif;color:#125341}
+#drawer nav{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;font-weight:650}
+#observed-body tr[aria-current]{background:#d9ebdc;font-weight:bold}
