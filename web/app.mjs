@@ -8,11 +8,38 @@ const monthName = month => new Intl.DateTimeFormat('en-CA', {month:'long',year:'
 function option(value, content) {
   return new Option(content, value);
 }
+// The paper roll mirrors the same observations and cutoff as the full chart.
+// The horizontal rule is zero. A single observation gets a dot, never a line.
+function printRate(rows,key) {
+  const label={all:'GDP',goods:'GOODS',services:'SERVICES'}[get('sector').value];
+  const month=get('tape-month');
+  month.textContent=label+' · '+short(key);
+  month.setAttribute('font-size',Math.min(14,222/month.textContent.length));
+  get('tape-rate').textContent=rate(rows.at(-1).value);
+  const trace=get('tape-trace');
+  trace.replaceChildren();
+  function mark(tag,attrs) {
+    const item=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [name,value] of Object.entries(attrs))item.setAttribute(name,value);
+    trace.append(item);
+  }
+  const bound=Math.max(.1,...rows.map(r=>Math.abs(r.value)));
+  const dates=rows.map((r,i)=>[rows.length===1?211:151+120*i/(rows.length-1),116-18*r.value/bound]);
+  mark('path',{d:'M146 116H276',stroke:'#889aa9','stroke-width':1.5});
+  if(dates.length>1)mark('polyline',{points:dates.map(p=>p.join(',')).join(' '),stroke:'#1e4167','stroke-width':3,'stroke-linejoin':'round'});
+  dates.forEach(([cx,cy])=>mark('circle',{cx,cy,r:3.5,fill:'#dc472e',stroke:'#551e1e'}));
+}
+
 async function init() {
   const response = await fetch('./receipts.json');
   if (!response.ok) throw new Error('archive unavailable');
   const archive = await response.json();
-  let grouped, series, visit;
+  let grouped, series, visit, complete;
+  const year=get('compare-year');
+  for(const yr of new Set(comparisons(receipts(archive.releases,'all')).map(r=>r.month.slice(0,4))))
+    year.add(new Option(yr,yr));
+  const chosenYear=new URL(location.href).searchParams.get('compareYear');
+  if([...year.options].some(o=>o.value===chosenYear))year.value=chosenYear;
   function resetVisit(){
     if (!visit) return;
     visit=null;
@@ -71,6 +98,27 @@ async function init() {
     get('interpretation').textContent = diff === null ? (first ? 'Only the first table is available so far.' : 'The first publication predates this archive. Later tables are still available.') : diff === 0 ? 'The latest figure matches the first published rate at the precision shown.' : 'The growth estimate moved '+(diff>0 ? 'up ' : 'down ')+Math.abs(diff).toFixed(1)+' percentage points between these releases.';
     if(diff===0 && rows.some(r=>r.value!==latest.value))get('interpretation').textContent+=' It changed in between and came back.';
     if(first && first.value*latest.value<0)get('interpretation').textContent+=first.value>0?' Reported growth became a decline.':' A reported decline became growth.';
+    printRate(rows,key);
+    const issues=complete.get(key);
+    const current=rows.length-1;
+    get('replay-status').textContent='Table '+rows.length+' of '+issues.length+' for '+short(key);
+    function step(id,index) {
+      const button=get(id), target=issues[index];
+      button.disabled=!target || index===current;
+      button.title=button.disabled?'':target.published;
+      button.onclick=()=>{
+        if(button.disabled)return;
+        cutoff.value=target.published;
+        cutoff.onchange();
+        if(button.disabled){
+          const next=id==='next-issue'?'prev-issue':'next-issue';
+          get(next).focus({preventScroll:true});
+        }
+      };
+    }
+    step('initial-issue',0);
+    step('prev-issue',current-1);
+    step('next-issue',current+1);
     timeline(rows,monthName(key));
     const derived=rows.filter(r=>r.derived);
     get('origin').textContent=derived.length?
@@ -100,6 +148,7 @@ async function init() {
     if(!cutoff.validity.valid)cutoff.value=cutoff.min;
     const selected=through(archive.releases,cutoff.value);
     get('cut-note').textContent=(cutoff.value?'Through '+cutoff.value:'Full archive')+' · Last included GDP release '+selected.map(r=>r.published).sort().at(-1)+'. Charts, rankings and the selected history download use this cutoff.';
+    complete = receipts(archive.releases,get('sector').value);
     grouped = receipts(selected, get('sector').value);
     const months=[...grouped.keys()].sort().reverse();
     get('month').replaceChildren(...months.map(m=>option(m,monthName(m))));
@@ -109,9 +158,9 @@ async function init() {
     draw();
   }
   function overview() {
-    const all=comparisons(grouped),n=all.length;
+    const all=comparisons(grouped).filter(r=>!year.value||r.month.slice(0,4)===year.value),n=all.length;
     const up=all.filter(r=>r.diff>0).length,down=all.filter(r=>r.diff<0).length;
-    get('tally').textContent=sectors[get('sector').value]+' · '+n+' comparable months. '+up+' ended higher, '+down+' lower and '+(n-up-down)+' matched their first figure. Growth and decline switched places in '+all.filter(r=>r.flip).length+' of these months.';
+    get('tally').textContent=sectors[get('sector').value]+(year.value?' · '+year.value:'')+' · '+n+' comparable months. '+up+' ended higher, '+down+' lower and '+(n-up-down)+' matched their first figure. Growth and decline switched places in '+all.filter(r=>r.flip).length+' of these months.';
     const filter=get('filter').value;
     const shown=all.filter(r=>filter==='all'||(filter==='up'?r.diff>0:filter==='down'?r.diff<0:r[filter]));
     if(get('sort').value==='size')shown.sort((a,b)=>Math.abs(b.diff)-Math.abs(a.diff));
@@ -133,11 +182,15 @@ async function init() {
       b.onclick=()=>{get('month').value=r.month;draw();history.replaceState(null,'',get('share').href);get('selection').focus();get('estimate').scrollIntoView();};
       li.append(b);return li;
     }));
-    get('empty').textContent=shown.length?'pp means percentage points. The first and latest dots overlap when the two estimates match.':'No months match this filter. Try another group or show all comparable months.';
+    get('empty').textContent=shown.length?'pp means percentage points. The first and latest dots overlap when the two estimates match.':'No matching months. Try all years, another filter or a later cutoff.';
   }
-  get('sort').onchange=get('filter').onchange=()=>{
+  year.onchange=get('sort').onchange=get('filter').onchange=()=>{
     const url=new URL(location.href);
     for(const id of ['filter','sort'])url.searchParams.set(id,get(id).value);
+    if(year.value)url.searchParams.set('compareYear',year.value);
+    else url.searchParams.delete('compareYear');
+    url.hash='estimate';
+    get('share').href=url;
     url.hash='compare';
     history.replaceState(null,'',url);
     get('compare-share').href=url;

@@ -9,6 +9,12 @@ Explore releases back to March 2015. Try April 2020, then open a calculation to 
 Open an all-items CPI link from Data Drawer. Compare the index in the selected month with its level one year earlier using only versions saved by the capture time. Follow Return to Data Drawer to revisit that period.
 <!-- /coolcode:guide -->
 
+## Replay and compare
+
+Choose a reference month and industry. **Start replay** sets the archive cutoff to the first available table for that month. Earlier and Later step through its publication dates. A month at the edge of the archive may lack its original table. The count includes all available publication dates, but the rate, paper trace, GDP history and rankings stop at the cutoff. Use full archive to restore all releases. Moving the cutoff also changes which captured CPI and earnings values are available in the dated view.
+
+Under **How often did the estimate change?**, choose a reference year to narrow the list and rescale the growth marks to that year's comparable months. Combine it with the direction and ordering filters. The comparison link includes the year when one is selected. Existing links default to all years.
+
 For example, Canada's June 2026 growth was +0.3% in the August 28 release and +0.4% in the September 29 release. Each table describes that same June relative to May. More complete survey and administrative information and seasonal adjustment can change an estimate. As a result, a change to a historical estimate does not imply a second change in economic activity on the publication date.
 
 [August 28 bulletin](https://www150.statcan.gc.ca/n1/daily-quotidien/260828/dq260828b-eng.htm) · [September 29 bulletin](https://www150.statcan.gc.ca/n1/daily-quotidien/260929/dq260929a-eng.htm)

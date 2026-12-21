@@ -55,6 +55,26 @@ def main():
                 page.locator("#issues button").nth(1).click()
                 assert "+0.4%" in page.inner_text("#issue")
                 assert page.locator("#issue a").get_attribute("href") == page.locator("#ledger a").nth(1).get_attribute("href")
+                page.click("#initial-issue")
+                assert page.input_value("#asof")=="2026-03-31"
+                assert page.locator("#ledger tr").count()==1
+                assert page.locator("#tape-trace circle").count()==1
+                assert page.is_disabled("#prev-issue")
+                page.click("#next-issue")
+                assert page.input_value("#asof")=="2026-04-30"
+                assert page.inner_text("#latest")==page.text_content("#tape-rate")=="+0.4%"
+                page.click("#next-issue")
+                assert page.input_value("#asof")=="2026-05-29"
+                assert page.inner_text("#difference")=="-0.3 pp"
+                page.click("#prev-issue")
+                assert page.inner_text("#latest")=="+0.4%"
+                page.click("#today")
+                page.select_option("#compare-year","2026")
+                assert page.locator("#ranking button").count()>=2
+                assert all(m.startswith('2026-') for m in page.locator('#ranking button').evaluate_all("rows=>rows.map(r=>r.dataset.month)"))
+                assert "compareYear=2026" in page.get_attribute("#compare-share","href")
+                page.select_option("#compare-year","")
+                assert "compareYear" not in page.get_attribute("#compare-share","href")
                 page.select_option("#filter", "returned")
                 page.locator('#ranking button[data-month="2025-11"]').click()
                 assert "came back" in page.inner_text("#interpretation")

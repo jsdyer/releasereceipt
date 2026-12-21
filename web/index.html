@@ -9,7 +9,61 @@
 </head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to content</a>
 <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; method ↗</a></header>
-<main id="main"><h1>{{TITLE}}</h1><p class="intro">Did Canada’s economy grow or shrink? Pick one month and see how Statistics Canada revised its estimate as more information arrived.</p>
+<main id="main">
+<div class="masthead">
+  <div class="heading">
+    <p class="stub">Canada <span> / </span> Economic releases</p>
+    <h1>{{TITLE}}</h1>
+    <p class="intro">Did Canada’s economy grow or shrink? Replay the tables Statistics Canada published for the same month.</p>
+    <p class="terms" data-coolcode-commitments>No CoolCode account · No ads · <a href="https://coolcode.ca/about/#our-commitments">How CoolCode works</a></p>
+  </div>
+  <svg class="printer" aria-hidden="true" viewBox="0 0 420 290" fill="none">
+    <defs>
+      <pattern id="slots" width="8" height="12" patternUnits="userSpaceOnUse">
+        <rect x="2" y="1" width="4" height="10" fill="#13214d" rx="2"/>
+      </pattern>
+      <pattern id="keypad" width="30" height="22" patternUnits="userSpaceOnUse">
+        <rect x="2" y="3" width="25" height="18" rx="4" fill="#172546"/>
+        <rect x="2" y="1" width="25" height="16" rx="4" fill="#faf6df" stroke="#182b4a" stroke-width="1.6"/>
+        <path d="M11 10h7" stroke="#617997" stroke-width="2"/>
+      </pattern>
+      <pattern id="perforation" width="18" height="13" patternUnits="userSpaceOnUse">
+        <circle cx="6" cy="6" r="3" fill="#dfddd2"/>
+      </pattern>
+    </defs>
+    <ellipse cx="217" cy="268" rx="182" ry="10" fill="#7a292b" opacity=".38"/>
+    <g stroke="#162544" stroke-linejoin="round" stroke-width="3">
+      <path d="M76 171Q77 152 98 152H315L346 166L379 229V254Q379 264 367 264H107L65 246V206Z" fill="#374f74"/>
+      <path d="M108 173Q111 164 123 164H336Q347 164 350 174L379 232H76Z" fill="#7199bf"/>
+      <path d="M77 232H379V254Q379 265 367 265H90Q77 265 77 254Z" fill="#567da4"/>
+      <path d="M78 244H379M98 253H168" stroke-width="2"/>
+      <path d="M77 177L55 161V132L68 113Q72 108 81 108H320L350 120V181H88Z" fill="#354768"/>
+      <rect x="81" y="118" width="270" height="64" rx="10" fill="#92b9d1"/>
+      <rect x="108" y="137" width="212" height="18" rx="9" fill="#172547"/>
+      <path d="M123 148V17L134 23L145 16L156 23L167 16L178 23L189 16L200 23L211 16L222 23L233 16L244 23L255 16L266 23L277 16L288 23L299 16V148Z" fill="#fffcef"/>
+      <rect x="51" y="127" width="24" height="26" rx="4" fill="#facc60"/>
+      <ellipse cx="51" cy="140" rx="7" ry="13" fill="#ffe397"/>
+      <path d="M86 125H117M307 125H341" stroke="#d7f2fc" stroke-width="2"/>
+      <path d="M127 172H302" stroke="#6384a8" stroke-width="4"/>
+      <path d="M72 100L48 82M94 84L86 53M62 113L36 107M336 96L361 76M317 84L325 55M350 110L385 106" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <path d="M128 29H140V142H128ZM282 29H294V142H282Z" fill="url(#perforation)"/>
+    <g fill="#182742" font-family="monospace" font-weight="700" text-anchor="middle">
+      <text id="tape-month" x="211" y="48" font-size="14">GDP</text>
+      <text id="tape-rate" x="211" y="78" font-size="30"></text>
+    </g>
+    <path d="M147 88H275" stroke="#314562" stroke-dasharray="4 3"/>
+    <g id="tape-trace"></g>
+    <path d="M206 242H330V254H206Z" fill="url(#slots)"/>
+    <g transform="translate(106 187) skewX(-14) scale(1 .85)">
+      <rect width="149" height="44" fill="url(#keypad)"/>
+      <rect x="157" y="1" width="38" height="41" rx="4" fill="#ffce57" stroke="#162544" stroke-width="3"/>
+      <path d="M166 20H186M176 10V30" stroke="#162544" stroke-width="4"/>
+      <rect x="202" y="1" width="29" height="41" rx="4" fill="#ec6449" stroke="#162544" stroke-width="3"/>
+    </g>
+    <circle cx="328" cy="168" r="5" fill="#90e8c7" stroke="#172444" stroke-width="2"/>
+  </svg>
+</div>
 <nav class="sections" aria-label="Explore releases"><a href="#gdp">GDP since 2015</a><a href="#cutoff">As of a date</a><a href="#pay-prices">Did pay keep up with prices?</a><a href="#watch-search">Find a CPI or earnings series</a></nav>
 <p id="status" role="status">Loading archived releases…</p>
 <h2 id="gdp">Monthly GDP growth</h2><section id="explorer" hidden><div class="selectors">
@@ -17,7 +71,16 @@
 <label>Reference month<select id="month"></select></label></div>
 
 <div class="card" id="estimate"><h2 id="selection" tabindex="-1"></h2><dl><div><dt>First published table</dt><dd id="first"></dd><dd class="published" id="first-date"></dd></div><div><dt>Latest archived table</dt><dd id="latest"></dd><dd class="published" id="latest-date"></dd></div><div><dt>Revision (percentage points)</dt><dd id="difference"></dd></div></dl><p id="interpretation"></p>
-<div class="cutoff" id="cutoff"><label>What was known by <input type="date" id="asof"></label> <button id="today">Use full archive</button><p id="cut-note" role="status"></p><a href="#observed">Check saved CPI and earnings on this date</a></div>
+<div class="cutoff" id="cutoff">
+  <div class="replay">
+    <strong id="replay-status" role="status"></strong>
+    <div role="group" aria-label="Replay publication dates for this month">
+      <button id="initial-issue">Start replay</button>
+      <button id="prev-issue">← Earlier</button>
+      <button id="next-issue">Later →</button>
+    </div>
+  </div>
+  <div class="asof-row"><label>What was known by <input type="date" id="asof"></label> <button id="today">Use full archive</button></div><p id="cut-note" role="status"></p><a href="#observed">Check saved CPI and earnings on this date</a></div>
 <div class="paper" id="trail">
 <h3 id="trail-title"></h3><p id="trail-note"></p><div id="trail-chart" class="plot"></div>
 <div class="steps" id="issues"></div><p id="issue" aria-live="polite"></p></div>
@@ -35,7 +98,7 @@
 <p><button id="download">Download this history (.csv)</button></p>
 <section id="compare" class="paper"><h2>How often did the estimate change?</h2>
 <p id="tally"></p><a href="#gdp">Change industry group ↑</a><p>Each row follows two estimates of the same month’s growth relative to the previous month. Pick a row to inspect every release. Only months with a first table and at least one later table appear. Recent months have had fewer chances to change.</p>
-<div class="selectors"><label>Show<select id="filter"><option value="all">All comparable months</option><option value="flip">Growth switched to decline or vice versa</option><option value="returned">Changed and came back</option><option value="up">Higher at last release</option><option value="down">Lower at last release</option></select></label>
+<div class="selectors"><label>Reference year<select id="compare-year"><option value="">All years</option></select></label><label>Show<select id="filter"><option value="all">All comparable months</option><option value="flip">Growth switched to decline or vice versa</option><option value="returned">Changed and came back</option><option value="up">Higher at last release</option><option value="down">Lower at last release</option></select></label>
 <label>Order<select id="sort"><option value="size">Biggest revisions first</option><option value="date">Newest first</option></select></label></div>
 <p class="legend"><span class="rust">◇ First</span> <span class="pine">● Latest archived</span> · Vertical rule marks zero growth</p>
 <ol id="ranking"></ol><p id="empty" role="status"></p><a id="compare-share">Link to these months</a></section>
